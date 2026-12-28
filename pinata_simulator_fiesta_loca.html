@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Piñata Simulator – Fiesta Loca</title>
+<style>
+:root{--ink:#34234b;--pink:#ff4f91;--yellow:#ffd84d;--blue:#52c7ed;--green:#6bd69a}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,Arial,sans-serif;color:var(--ink);background:linear-gradient(135deg,#fff2a8,#ffc4df 55%,#b9edff);min-height:100vh}
+header{padding:16px;text-align:center;background:#ffffffaa;backdrop-filter:blur(8px);border-bottom:3px solid #fff}
+h1{margin:0;font-size:clamp(25px,6vw,42px)}header p{margin:4px 0 0}
+.wrap{max-width:980px;margin:auto;padding:14px;display:grid;gap:14px;grid-template-columns:1.3fr .7fr}
+.panel{background:#ffffffdf;border:3px solid white;border-radius:22px;padding:16px;box-shadow:0 8px 0 #8e64a633}
+.stats{display:flex;justify-content:space-around;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.stat{background:#fff4c7;border-radius:14px;padding:8px 12px;font-weight:800}
+.arena{text-align:center;position:relative;overflow:hidden;background:linear-gradient(#9ce8ff,#d8f7ff 65%,#8be5a4 65%);min-height:330px}
+.arena:before{content:"☀️";position:absolute;right:18px;top:10px;font-size:40px}
+.arena:after{content:"🎉　🎊　🎉";position:absolute;left:0;right:0;bottom:10px;font-size:25px}
+.level{font-weight:900;background:#fff;padding:6px 12px;border-radius:20px;display:inline-block}
+.piñata{font-size:115px;display:block;margin:18px auto 4px;filter:drop-shadow(0 8px 3px #614b5540);transition:transform .12s}
+.piñata.hit{transform:rotate(-12deg) scale(1.12)}
+.hpbar{height:18px;background:#ead7e9;border-radius:20px;overflow:hidden;max-width:380px;margin:8px auto}
+.hpfill{height:100%;width:100%;background:linear-gradient(90deg,#ff668d,#ffbd4d);transition:width .2s}
+button{border:0;border-radius:14px;padding:12px 15px;font-weight:850;font-size:15px;background:var(--yellow);color:#38264c;box-shadow:0 4px 0 #d39f27;cursor:pointer}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 #d39f27}
+button:disabled{opacity:.45;cursor:not-allowed}
+.big{font-size:20px;padding:14px 26px;background:var(--pink);color:white;box-shadow:0 4px 0 #c52f6c;margin:10px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:center}
+.side h2{margin:0 0 10px}.shopitem{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid #eaddec}.shopitem:last-child{border:0}
+.small{font-size:13px;opacity:.8}.notice{min-height:24px;font-weight:800;color:#a43b76;text-align:center}
+.pet{font-size:38px}.footer{text-align:center;padding:12px;font-size:12px;opacity:.75}
+@media(max-width:720px){.wrap{grid-template-columns:1fr}.arena{min-height:310px}.side{order:2}}
+</style>
+</head>
+<body>
+<header><h1>🪅 Piñata Simulator: Fiesta Loca</h1><p>¡Rompe piñatas, consigue premios y descubre nuevos mundos!</p></header>
+<main class="wrap">
+<section class="panel">
+ <div class="stats">
+  <div class="stat">🪙 <span id="coins">0</span></div>
+  <div class="stat">💎 <span id="gems">0</span></div>
+  <div class="stat">⭐ Nivel <span id="level">1</span></div>
+  <div class="stat">🐾 <span id="petName">Sin mascota</span></div>
+ </div>
+ <div class="arena">
+  <div class="level" id="world">🌼 Pueblo Fiesta</div>
+  <div class="piñata" id="pinata">🦕</div>
+  <h2 id="pinataName">Dino Piñata</h2>
+  <div class="hpbar"><div class="hpfill" id="hpfill"></div></div>
+  <div><b id="hptext">10 / 10</b> ❤️</div>
+  <button class="big" id="hitBtn">🔨 ¡GOLPEAR!</button>
+  <div class="notice" id="notice">¡A romper esa piñata!</div>
+ </div>
+ <div class="row">
+  <button id="powerBtn">⚡ Poder especial (cargando)</button>
+  <button id="nextBtn" disabled>➡️ Siguiente piñata</button>
+ </div>
+ <p class="small" style="text-align:center">Cada golpe gana experiencia. ¡Rompe la piñata para recibir monedas y gemas!</p>
+</section>
+<aside class="panel side">
+ <h2>🛒 Tienda de mejoras</h2>
+ <div class="shopitem"><div>🪵 <b>Martillo resistente</b><div class="small">+1 daño permanente</div></div><button id="buyHammer">🪙 30</button></div>
+ <div class="shopitem"><div>💥 <b>Golpe poderoso</b><div class="small">+3 daño permanente</div></div><button id="buyPower">🪙 100</button></div>
+ <div class="shopitem"><div>🐶 <b>Perro ayudante</b><div class="small">+1 moneda por golpe</div></div><button id="buyDog">🪙 150</button></div>
+ <div class="shopitem"><div>🐲 <b>Dragón bebé</b><div class="small">+25% monedas</div></div><button id="buyDragon">💎 5</button></div>
+ <hr>
+ <h2>🏆 Tu aventura</h2>
+ <p>Piñatas rotas: <b id="broken">0</b></p>
+ <p>Experiencia: <b id="xp">0</b> / <span id="xpNeed">50</span></p>
+ <div class="hpbar"><div class="hpfill" id="xpfill" style="background:linear-gradient(90deg,#57b8ed,#8c79ed);width:0%"></div></div>
+ <p>Daño por golpe: <b id="damage">1</b></p>
+ <p class="pet">🐾 <span id="petEmoji">—</span></p>
+</aside>
+</main>
+<div class="footer">Fiesta Loca · Progreso guardado automáticamente en este dispositivo.</div>
+<script>
+const pinatas=[
+ {name:"Dino Piñata",emoji:"🦕",hp:10,reward:15,world:"🌼 Pueblo Fiesta"},
+ {name:"Unicornio Dulce",emoji:"🦄",hp:25,reward:35,world:"🍬 Valle de Dulces"},
+ {name:"Robot Chispa",emoji:"🤖",hp:55,reward:70,world:"🌴 Selva Tropical"},
+ {name:"Dragón Dorado",emoji:"🐉",hp:100,reward:140,world:"🌋 Montaña Mágica"},
+ {name:"Calavera Cósmica",emoji:"💀",hp:180,reward:260,world:"🚀 Espacio Piñatero"}
+];
+const defaults={coins:0,gems:0,level:1,xp:0,broken:0,damage:1,index:0,hp:10,pet:"",dog:false,dragon:false,powerReady:true};
+let s={...defaults};
+try{const saved=JSON.parse(localStorage.getItem("fiestaLocaSave")||"null");if(saved)s={...s,...saved}}catch(e){}
+function current(){return pinatas[Math.min(s.index,pinatas.length-1)]}
+function save(){localStorage.setItem("fiestaLocaSave",JSON.stringify(s))}
+function el(id){return document.getElementById(id)}
+function render(){
+ const p=current();el("coins").textContent=s.coins;el("gems").textContent=s.gems;el("level").textContent=s.level;
+ el("petName").textContent=s.dragon?"Dragón":s.dog?"Perro":"Sin mascota";el("petEmoji").textContent=s.dragon?"🐲":s.dog?"🐶":"—";
+ el("pinata").textContent=p.emoji;el("pinataName").textContent=p.name;el("world").textContent=p.world;
+ el("hptext").textContent=Math.max(0,s.hp)+" / "+p.hp;el("hpfill").style.width=(Math.max(0,s.hp)/p.hp*100)+"%";
+ el("broken").textContent=s.broken;el("xp").textContent=s.xp;el("xpNeed").textContent=s.level*50;
+ el("xpfill").style.width=(s.xp/(s.level*50)*100)+"%";el("damage").textContent=s.damage+(s.dragon?1:0);
+ el("nextBtn").disabled=s.hp>0;el("hitBtn").disabled=s.hp<=0;
+ el("powerBtn").textContent=s.powerReady?"⚡ Poder especial":"⚡ Poder en recarga";
+ el("powerBtn").disabled=!s.powerReady||s.hp<=0;
+ el("buyDog").disabled=s.dog||s.coins<150;el("buyDragon").disabled=s.dragon||s.gems<5;
+ el("buyHammer").disabled=s.coins<30;el("buyPower").disabled=s.coins<100;
+}
+function note(t){el("notice").textContent=t}
+function addXP(n){s.xp+=n;while(s.xp>=s.level*50){s.xp-=s.level*50;s.level++;s.coins+=20;note("⭐ ¡Subiste al nivel "+s.level+"! +20 monedas");}}
+function hit(mult=1){
+ if(s.hp<=0)return;const dmg=(s.damage+(s.dragon?1:0))*mult;s.hp=Math.max(0,s.hp-dmg);
+ s.coins+=s.dog?2:1;addXP(5);
+ el("pinata").classList.add("hit");setTimeout(()=>el("pinata").classList.remove("hit"),130);
+ if(s.hp===0){s.broken++;s.coins+=current().reward*(s.dragon?1.25:1);if(s.broken%3===0)s.gems++;
+ note("🎉 ¡Piñata rota! +"+current().reward+" monedas"+(s.broken%3===0+" y 1 gema"?"":""));el("nextBtn").disabled=false;}
+ else note("¡Buen golpe! +"+(s.dog?2:1)+" monedas");
+ save();render();
+}
+el("hitBtn").onclick=()=>hit();
+el("powerBtn").onclick=()=>{if(!s.powerReady||s.hp<=0)return;s.powerReady=false;hit(5);note("⚡ ¡GOLPE ESPECIAL!");render();setTimeout(()=>{s.powerReady=true;render();save()},8000)};
+el("nextBtn").onclick=()=>{if(s.hp>0)return;s.index=(s.index+1)%pinatas.length;s.hp=current().hp;note("¡Llegó una nueva piñata!");save();render()};
+el("buyHammer").onclick=()=>{if(s.coins>=30){s.coins-=30;s.damage++;note("¡Martillo mejorado! +1 daño");save();render()}};
+el("buyPower").onclick=()=>{if(s.coins>=100){s.coins-=100;s.damage+=3;note("¡Golpe poderoso comprado! +3 daño");save();render()}};
+el("buyDog").onclick=()=>{if(!s.dog&&s.coins>=150){s.coins-=150;s.dog=true;note("🐶 ¡El perro ayudante se unió!");save();render()}};
+el("buyDragon").onclick=()=>{if(!s.dragon&&s.gems>=5){s.gems-=5;s.dragon=true;note("🐲 ¡El dragón bebé se unió!");save();render()}};
+render();
+</script>
+</body></html>
